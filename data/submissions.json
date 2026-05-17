@@ -1,0 +1,112 @@
+[
+  {
+    "id": "7ca4b089-b05d-4e76-93b6-33915977b94e",
+    "formId": "demo-form",
+    "submissionType": "feedback",
+    "fields": {
+      "improveNext": "Add a roadmap view.",
+      "confusing": "The onboarding sequence.",
+      "keepAsIs": "The clean visual style."
+    },
+    "uploadedMedia": [],
+    "timestamps": {
+      "createdAt": "2026-05-17T14:33:31.755Z",
+      "updatedAt": "2026-05-17T14:33:31.755Z"
+    },
+    "secure": true,
+    "encrypted": true
+  },
+  {
+    "id": "eec4a147-c142-4a66-b37f-8d51c1b658c2",
+    "formId": "demo-form",
+    "submissionType": "feedback",
+    "fields": {
+      "improveNext": "Support attachments",
+      "confusing": "Nothing major",
+      "keepAsIs": "Fast flow"
+    },
+    "uploadedMedia": [
+      {
+        "originalName": "note.txt",
+        "storedName": "e9daf8f2-ab64-4eef-8d11-0c54360b4588-note.txt",
+        "mimeType": "text/plain",
+        "size": 11,
+        "path": "data\\uploads\\eec4a147-c142-4a66-b37f-8d51c1b658c2\\e9daf8f2-ab64-4eef-8d11-0c54360b4588-note.txt"
+      }
+    ],
+    "timestamps": {
+      "createdAt": "2026-05-17T14:33:44.059Z",
+      "updatedAt": "2026-05-17T14:33:44.059Z"
+    },
+    "secure": false,
+    "encrypted": false
+  },
+  {
+    "id": "61d995bc-1f97-4a90-89ed-41e0f85601f4",
+    "formId": "demo-form",
+    "submissionType": "feedback",
+    "fields": {
+      "improveNext": "Show Walrus proof in dashboard",
+      "confusing": "No confusion",
+      "keepAsIs": "The flow"
+    },
+    "uploadedMedia": [
+      {
+        "originalName": "proof.txt",
+        "storedName": "3b272686-85cc-4c87-bed0-d51273071480-proof.txt",
+        "mimeType": "text/plain",
+        "size": 12,
+        "path": "data/uploads/61d995bc-1f97-4a90-89ed-41e0f85601f4/3b272686-85cc-4c87-bed0-d51273071480-proof.txt",
+        "walrus": {
+          "blobId": "a9bIkQLCe4O2_lO2cIL1Oo2JRIWM7L8iZG2PNq-8oGM",
+          "objectId": "mock-5dfe7f85fe3aff054cb688753e6f865c",
+          "mode": "mock",
+          "storedAt": "2026-05-17T15:01:15.151Z"
+        }
+      }
+    ],
+    "timestamps": {
+      "createdAt": "2026-05-17T15:01:15.140Z",
+      "updatedAt": "2026-05-17T15:01:15.140Z"
+    },
+    "secure": false,
+    "encrypted": false,
+    "walrus": {
+      "blobId": "VKxAidrWoZKelU9mV4p1MUjotIrvbu1PFJF6hPcPN2U",
+      "objectId": "mock-eaf1ac5c6c59ae5202d01c89bba9a214",
+      "mode": "mock",
+      "storedAt": "2026-05-17T15:01:15.154Z"
+    }
+  },
+  {
+    "id": "7a11a34b-2b75-427a-aee1-77fe0c08365c",
+    "formId": "demo-form",
+    "submissionType": "feedback",
+    "fields": {
+      "improveNext": "[encrypted]",
+      "confusing": "[encrypted]",
+      "keepAsIs": "[encrypted]"
+    },
+    "metadata": {
+      "severity": "high",
+      "status": "new"
+    },
+    "uploadedMedia": [],
+    "timestamps": {
+      "createdAt": "2026-05-17T15:22:12.784Z",
+      "updatedAt": "2026-05-17T15:22:12.784Z"
+    },
+    "secure": true,
+    "encrypted": true,
+    "walrus": {
+      "blobId": "fgq34H4kUPosMAYoJO265_hXWMhaC7155nZeQV_Yk6Q",
+      "objectId": "mock-43abe9973962dac3a2f960fda14e3a97",
+      "mode": "mock",
+      "storedAt": "2026-05-17T15:22:12.789Z"
+    },
+    "seal": {
+      "algorithm": "mock-dev",
+      "encryptedAt": "2026-05-17T15:10:00.000Z"
+    }
+  }
+]

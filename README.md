@@ -1,36 +1,163 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SealForms
 
-## Getting Started
+**Live app:** `https://your-live-app-url.example`  
+**GitHub repo:** `https://github.com/your-name/sealforms`  
+**Demo video:** `https://your-demo-video-url.example`
 
-First, run the development server:
+SealForms is a compact feedback product for teams that need both openness and discretion:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- public feedback that stays readable and easy to share
+- secure reports that are encrypted before they touch storage
+- Walrus-backed proof that submissions were persisted
+- a simple admin surface for reviewing intake, exporting CSV, and showing judges the storage trail
+
+## Why it exists
+
+Most feedback tools force one emotional posture onto every submission. SealForms separates the flows:
+
+- **Public feedback** is for ideas, requests, and product signal.
+- **Secure submissions** are for sensitive reports that should be encrypted before storage and hidden from casual review.
+
+That split keeps the product simple while making the privacy model legible in a demo.
+
+## Feature overview
+
+- landing page with public-vs-secure explanation
+- custom form builder with add/remove fields and required/optional toggles
+- public submission form
+- textareas, dropdowns, checkboxes, star ratings, URL fields, screenshots, and video uploads
+- shareable form links
+- Walrus-backed submission persistence
+- Seal-style encryption path for secure reports
+- upload handling for media
+- admin dashboard with:
+  - Walrus blob/object IDs
+  - `Stored on Walrus` badges
+  - `Encrypted with Seal` badges
+  - locked secure-report previews
+  - CSV export
+  - filtering and review-status updates
+  - demo-data seeding for judging
+
+## Architecture
+
+```text
+Browser form
+   |
+   | public submission
+   v
+structured JSON ----------> Walrus blob
+   |
+   v
+local JSON index/cache for dashboard UI
+
+Browser form
+   |
+   | secure submission
+   v
+Seal encryption in client ---> encrypted JSON ---> Walrus blob
+   |
+   v
+local metadata-only index/cache for dashboard UI
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The local `data/` directory is only a temporary development index/cache so the UI can render quickly. It is not intended to be the primary storage layer.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Walrus storage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Public submissions are serialized as structured JSON and uploaded as Walrus blobs. Uploaded media is also pushed to Walrus and the returned blob/object identifiers are preserved in the dashboard.
 
-## Learn More
+When `NEXT_PUBLIC_WALRUS_PUBLISHER_URL` and `NEXT_PUBLIC_WALRUS_AGGREGATOR_URL` are configured, SealForms uses Walrus HTTP endpoints. Without them, the app falls back to a local mock implementation with the same interface so development can continue.
 
-To learn more about Next.js, take a look at the following resources:
+## Seal encryption
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Secure reports are encrypted on the client before upload. Only the encrypted payload is uploaded to Walrus; raw secure fields are never written into the Walrus blob.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Current implementation uses a **mock/dev encryption fallback** when real Seal configuration is absent. The code is intentionally structured for later replacement with:
 
-## Deploy on Vercel
+- real `@mysten/seal` client setup
+- a Sui access policy
+- admin-only decrypt permissions
+- encrypted media handling for screenshots/videos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill values as needed:
+
+```bash
+NEXT_PUBLIC_WALRUS_PUBLISHER_URL=
+NEXT_PUBLIC_WALRUS_AGGREGATOR_URL=
+WALRUS_NETWORK=testnet
+NEXT_PUBLIC_SEAL_PACKAGE_ID=
+NEXT_PUBLIC_SEAL_POLICY_ID=
+NEXT_PUBLIC_SEAL_KEY_SERVER_IDS=
+```
+
+## Demo flow
+
+1. Open `/demo`.
+2. Create a sample form with mixed field types and required/optional toggles.
+3. Submit one public feedback item.
+4. Submit one secure bug report.
+5. Open the admin dashboard and show:
+   - Walrus blob IDs
+   - Seal encryption status
+   - filters
+   - status updates
+   - CSV export
+6. If the dashboard is empty, use **Load demo-ready sample data**.
+
+## Demo video script
+
+**0:00–0:12** — “SealForms gives teams one clean place for both open feedback and sensitive reports.”
+
+**0:12–0:30** — Show public vs secure copy on the landing page, then build a form with textarea, dropdown, checkbox, rating, URL, and upload fields.
+
+**0:30–0:55** — Open the shareable form link and submit a public feedback item with visible values.
+
+**0:55–1:20** — Submit a secure bug report and explain that Seal encrypts before Walrus upload.
+
+**1:20–1:55** — Open admin, show Walrus blob IDs, locked secure preview, severity, filters, and move one item to `reviewing`.
+
+**1:55–2:15** — Export CSV and show that secure rows include metadata only.
+
+**2:15–2:30** — Close with: “Simple intake, verifiable storage, privacy where it matters.”
+
+## Hackathon submission checklist
+
+- [x] clear problem statement
+- [x] public feedback flow
+- [x] secure encrypted flow
+- [x] Walrus-native storage path
+- [x] Seal-ready encryption architecture
+- [x] custom form builder
+- [x] rich input coverage
+- [x] shareable form links
+- [x] dashboard proof surface
+- [x] dashboard filtering
+- [x] review/status updates
+- [x] CSV export
+- [x] empty/demo states
+- [x] polished README
+- [ ] record demo video
+- [ ] add screenshots/GIFs
+- [ ] deploy to Vercel
+
+## Deployment notes
+
+SealForms is intentionally lean:
+
+- no auth
+- no payments
+- no unnecessary smart-contract surface
+
+That keeps the app easy to deploy on Vercel and easy for judges to understand in under a minute.
