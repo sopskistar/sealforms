@@ -70,7 +70,7 @@ export default function PublicBoardPage() {
             {feedback.map((item) => (
               <article
                 key={item.title}
-                className="rounded-3xl border border-slate-200 bg-slate-50 p-5 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-lg hover:shadow-slate-200/60"
+                className="rounded-3xl border border-slate-200 bg-slate-50 p-5"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>

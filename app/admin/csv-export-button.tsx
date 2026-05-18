@@ -44,7 +44,10 @@ export function CsvExportButton({ rows }: CsvExportButtonProps) {
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = "sealforms-submissions.csv";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
     anchor.click();
+    document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
   }
 

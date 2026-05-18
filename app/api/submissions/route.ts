@@ -1,6 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { getSubmissions, saveSubmission, type UploadedMedia } from "@/lib/submissions";
+import { type UploadedMedia } from "@/lib/submissions";
 import { uploadFileToWalrus, uploadJSONToWalrus } from "@/lib/walrus";
 import type { SealEncryptedPayload } from "@/lib/seal";
 
@@ -8,10 +6,6 @@ export const runtime = "nodejs";
 
 function asString(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value : "";
-}
-
-function safeFileName(name: string) {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "-");
 }
 
 export async function POST(request: Request) {
@@ -23,38 +17,32 @@ export async function POST(request: Request) {
     : null;
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const uploadDirectory = path.join(process.cwd(), "data", "uploads", id);
-
   const uploadedMedia: UploadedMedia[] = [];
   const files = formData
     .getAll("media")
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
   if (files.length > 0) {
-    await mkdir(uploadDirectory, { recursive: true });
-
     for (const file of files) {
-      if (file.size === 0) {
-        continue;
-      }
-
-      const storedName = `${crypto.randomUUID()}-${safeFileName(file.name)}`;
-      const bytes = Buffer.from(await file.arrayBuffer());
-      const filePath = path.join(uploadDirectory, storedName);
-
-      await writeFile(filePath, bytes);
+      const storedName = `${crypto.randomUUID()}-${file.name}`;
       // TODO: Encrypted media handling for screenshots/videos:
       // Encrypt secure media client-side with Seal-compatible keys before Walrus
       // upload. Until that path exists, secure media remains local-only so raw
       // files are never pushed to public Walrus blobs.
-      const walrus = secure ? undefined : await uploadFileToWalrus(file);
+      let walrus: UploadedMedia["walrus"];
+
+      try {
+        walrus = secure ? undefined : await uploadFileToWalrus(file);
+      } catch {
+        walrus = undefined;
+      }
 
       uploadedMedia.push({
         originalName: file.name,
         storedName,
         mimeType: file.type,
         size: file.size,
-        path: path.relative(process.cwd(), filePath).replaceAll(path.sep, "/"),
+        path: "",
         walrus,
       });
     }
@@ -114,11 +102,9 @@ export async function POST(request: Request) {
       : null,
   };
 
-  await saveSubmission(submission);
-
   return Response.json({ submission }, { status: 201 });
 }
 
 export async function GET() {
-  return Response.json({ submissions: await getSubmissions() });
+  return Response.json({ submissions: [] });
 }

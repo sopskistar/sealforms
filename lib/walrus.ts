@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export type WalrusUploadResult = {
@@ -30,9 +30,6 @@ function normalizeWalrusResponse(payload: {
 async function writeMockBlob(bytes: Uint8Array) {
   const blobId = createHash("sha256").update(bytes).digest("base64url");
   const objectId = `mock-${createHash("sha256").update(`object:${blobId}`).digest("hex").slice(0, 32)}`;
-
-  await mkdir(mockDirectory, { recursive: true });
-  await writeFile(path.join(mockDirectory, blobId), bytes);
 
   return {
     blobId,

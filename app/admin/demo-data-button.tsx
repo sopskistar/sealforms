@@ -1,26 +1,60 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "../_components/toast-provider";
+import { getBrowserSubmissions, replaceBrowserSubmissions } from "@/lib/browser-submissions";
+import type { Submission } from "@/lib/submissions";
 
 export function DemoDataButton() {
-  const router = useRouter();
   const toast = useToast();
   const [loading, setLoading] = useState(false);
 
   async function createDemoData() {
     setLoading(true);
-    const response = await fetch("/api/demo-data", { method: "POST" });
+    const now = new Date().toISOString();
+    const demoSubmissions: Submission[] = [
+      {
+        id: crypto.randomUUID(),
+        formId: "demo-form",
+        submissionType: "feedback",
+        fields: { improveNext: "Add better mobile spacing." },
+        metadata: { severity: "low", status: "new" },
+        uploadedMedia: [],
+        timestamps: { createdAt: now, updatedAt: now },
+        secure: false,
+        encrypted: false,
+        walrus: {
+          blobId: `mock-${crypto.randomUUID()}`,
+          objectId: `mock-${crypto.randomUUID()}`,
+          mode: "mock",
+          storedAt: now,
+        },
+        seal: null,
+      },
+      {
+        id: crypto.randomUUID(),
+        formId: "demo-form",
+        submissionType: "report",
+        fields: { improveNext: "[encrypted]" },
+        metadata: { severity: "high", status: "new" },
+        uploadedMedia: [],
+        timestamps: { createdAt: now, updatedAt: now },
+        secure: true,
+        encrypted: true,
+        walrus: {
+          blobId: `mock-${crypto.randomUUID()}`,
+          objectId: `mock-${crypto.randomUUID()}`,
+          mode: "mock",
+          storedAt: now,
+        },
+        seal: { algorithm: "mock-dev", encryptedAt: now },
+      },
+    ];
+    replaceBrowserSubmissions([...getBrowserSubmissions(), ...demoSubmissions]);
     setLoading(false);
 
-    if (!response.ok) {
-      toast("Could not create demo data.");
-      return;
-    }
-
     toast("Demo submissions added.");
-    router.refresh();
+    window.setTimeout(() => window.location.reload(), 250);
   }
 
   return (

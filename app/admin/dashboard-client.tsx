@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Submission } from "@/lib/submissions";
 import { useToast } from "../_components/toast-provider";
+import { replaceBrowserSubmissions } from "@/lib/browser-submissions";
 
 type DashboardClientProps = {
   submissions: Submission[];
@@ -25,26 +26,19 @@ export function DashboardClient({ submissions: initialSubmissions }: DashboardCl
   );
 
   async function updateStatus(id: string, status: string) {
-    const response = await fetch(`/api/submissions/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-
-    if (!response.ok) {
-      toast("Could not update status.");
-      return;
-    }
-
     setSubmissions((current) =>
-      current.map((submission) =>
+      {
+        const updated = current.map((submission) =>
         submission.id === id
           ? {
               ...submission,
               metadata: { ...submission.metadata, status },
             }
           : submission,
-      ),
+        );
+        replaceBrowserSubmissions(updated);
+        return updated;
+      },
     );
     toast(`Marked as ${status}.`);
   }

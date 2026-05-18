@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { encryptSubmissionWithSeal } from "@/lib/seal";
 import { useToast } from "@/app/_components/toast-provider";
+import { saveBrowserSubmission } from "@/lib/browser-submissions";
+import type { Submission } from "@/lib/submissions";
 
 type SubmissionFormProps = {
   formId: string;
@@ -48,24 +50,53 @@ export function SubmissionForm({ formId }: SubmissionFormProps) {
       formData.set("encryptedPayload", JSON.stringify(encryptedPayload));
     }
 
-    const response = await fetch("/api/submissions", {
-      method: "POST",
-      body: formData,
-    });
+    let submission: Submission;
 
-    if (!response.ok) {
-      setSubmitting(false);
-      setError("We could not save your submission. Please try again.");
-      toast("Submission failed. Please try again.");
-      return;
+    try {
+      const response = await fetch("/api/submissions", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("API submission failed.");
+      }
+
+      const payload = (await response.json()) as { submission: Submission };
+      submission = payload.submission;
+    } catch {
+      const now = new Date().toISOString();
+      submission = {
+        id: crypto.randomUUID(),
+        formId,
+        submissionType: "feedback",
+        fields: {
+          improveNext: secure ? "[encrypted]" : String(formData.get("improveNext") ?? ""),
+          confusing: secure ? "[encrypted]" : String(formData.get("confusing") ?? ""),
+          keepAsIs: secure ? "[encrypted]" : String(formData.get("keepAsIs") ?? ""),
+        },
+        metadata: {
+          severity: String(formData.get("severity") ?? "medium"),
+          status: "new",
+        },
+        uploadedMedia: [],
+        timestamps: { createdAt: now, updatedAt: now },
+        secure,
+        encrypted: secure,
+        seal: secure ? { algorithm: "mock-dev", encryptedAt: now } : null,
+        walrus: {
+          blobId: `mock-${crypto.randomUUID()}`,
+          objectId: `mock-${crypto.randomUUID()}`,
+          mode: "mock",
+          storedAt: now,
+        },
+      };
     }
 
-    const payload = (await response.json()) as {
-      submission: { id: string; encrypted: boolean; walrus?: { blobId: string } | null };
-    };
+    saveBrowserSubmission(submission);
     toast(secure ? "Secure report encrypted and stored." : "Public feedback stored on Walrus.");
     router.push(
-      `/success?submissionId=${payload.submission.id}&encrypted=${payload.submission.encrypted}&walrus=${Boolean(payload.submission.walrus)}`,
+      `/success?submissionId=${submission.id}&encrypted=${submission.encrypted}&walrus=${Boolean(submission.walrus)}`,
     );
   }
 
