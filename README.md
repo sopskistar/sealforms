@@ -161,3 +161,41 @@ SealForms is intentionally lean:
 - no unnecessary smart-contract surface
 
 That keeps the app easy to deploy on Vercel and easy for judges to understand in under a minute.
+
+---
+
+## Cloud Engineering & DevOps
+
+*Repository-specific account of implemented and documented engineering work; planned infrastructure is not presented as experience.*
+
+### Cloud platforms
+- Next.js feedback-form product scaffold with planned Vercel deployment and Walrus/Seal storage flows.
+- README still contains placeholder live/demo URLs and explicitly lists deployment as incomplete.
+
+### DevOps & CI/CD
+- Repository records development and feature tasks; no verified deployed CI/CD pipeline or container lifecycle is claimed.
+- No Terraform or Kubernetes implementation is evidenced.
+
+### Networking & API engineering
+- Public/secure form flows and proposed Walrus persistence/encryption integration; verify real external-provider receipts before making execution claims.
+- API validation/auth/security depth should be evaluated against code rather than inferred from the feature list.
+
+### Monitoring & reliability
+- The README describes admin export and status handling; no production uptime, tested backups or on-call monitoring evidence.
+- Preserve the project's explicit incomplete video/screenshot/deployment status.
+
+### Architecture & infrastructure diagram
+
+```mermaid
+flowchart LR
+  U[Feedback author] --> F[Local form application]
+  F --> Q[Public and secure submission flows]
+  Q -. verify integration .-> W[Walrus and Seal services]
+  F -. deploy pending .-> V[Vercel]
+```
+
+**Deployment:** Not deployed — original README uses placeholders
+
+**Technical documentation:** [Feature overview](README.md#feature-overview) · [Deployment notes](README.md#deployment-notes).
+
+**Evidence boundary:** Do not use example URLs or roadmap bullets as evidence of live APIs or cloud operations.
